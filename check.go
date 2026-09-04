@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"hash"
 	"io"
-	"log"
 	"os"
 	"strings"
 	"sync"
@@ -38,7 +37,7 @@ func check(args []string, verbose bool) chan error {
 		for i := range toInput(args) {
 			if i.err != nil {
 				jobs <- checksum{err: i.err}
-				break
+				continue
 			}
 			s := bufio.NewScanner(i.f)
 			for s.Scan() {
@@ -110,7 +109,7 @@ func verify(jobs chan checksum, verbose bool) chan error {
 	go func() {
 		for job := range jobs {
 			if job.err != nil {
-				log.Printf("%+v", job.err)
+				r <- job.err
 				continue
 			}
 			f, err := os.Open(job.filename)
